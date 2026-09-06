@@ -1,0 +1,14 @@
+# This project is built and run on Linux. Files that a shell, cloud-init or
+# docker parses must keep LF endings even when checked out on Windows -
+# CRLF makes bash fail with `\r: command not found`, and turns every value in
+# an env file into "value\r".
+#
+# ec2-bootstrap.sh is the one that bites: it is pasted from the working copy
+# straight into the EC2 "User data" box.
+
+*.sh              text eol=lf
+*.yml             text eol=lf
+*.yaml            text eol=lf
+Dockerfile        text eol=lf
+.dockerignore     text eol=lf
+env.*.example     text eol=lf
