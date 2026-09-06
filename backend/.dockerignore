@@ -1,0 +1,31 @@
+# Docker reads .dockerignore from the ROOT OF THE BUILD CONTEXT only.
+# Every image is built with `backend` as the context
+# (docker build -f backend/<svc>/Dockerfile ... backend), so this file is the
+# one that applies to all five services. A .dockerignore placed next to an
+# individual Dockerfile is never read.
+
+# dependencies - reinstalled inside the image
+**/node_modules
+
+# secrets - must never be baked into an image layer
+**/.env
+**/.env.*
+**/serviceAccountKey.json
+**/firebase-adminsdk*.json
+**/*.pem
+
+# build inputs docker does not need
+**/Dockerfile
+**/.dockerignore
+docker-compose.yml
+
+# local scratch and noise
+**/temp
+**/logs
+**/*.log
+**/npm-debug.log*
+**/coverage
+**/.git
+**/.gitignore
+**/.DS_Store
+**/Thumbs.db

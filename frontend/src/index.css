@@ -1,0 +1,434 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   CortexAI design tokens — from design/design_handoff_cortexai_landing/tokens.css
+
+   Authored in OKLCH; the hex on each line is the sRGB value it resolves to.
+   The palette is deliberately WARM (hue 32 vermilion / 68 amber over a near
+   hueless #0C0908 ground). An earlier blue-hued version was rejected for
+   reading as a generic AI product; the blue lived in the NEUTRALS as much as
+   the accent, so every ramp here shares the warm hue. Do not reintroduce a
+   blue-grey neutral ramp, and do not add a third accent.
+   ========================================================================= */
+@theme {
+  /* ── ground ── */
+  --color-bg:      oklch(0.145 0.006 55);  /* #0C0908 */
+  --color-surface: oklch(0.195 0.007 55);  /* #171412 */
+  --color-text:    oklch(0.975 0.004 55);  /* #F9F6F4 */
+
+  /* ── accents ── */
+  --color-accent:   oklch(0.635 0.215 32); /* #F14226 vermilion — primary */
+  --color-accent-2: oklch(0.885 0.190 68); /* #FFBD1A amber    — signal  */
+
+  /* ── neutral ramp (warm, never blue-grey) ── */
+  --color-neutral-100: oklch(0.980 0.003 55); /* #FAF8F6 */
+  --color-neutral-200: oklch(0.935 0.005 55); /* #ECE9E6 */
+  --color-neutral-300: oklch(0.875 0.007 55); /* #DAD5D2 */
+  --color-neutral-400: oklch(0.760 0.009 55); /* #B6B0AC */
+  --color-neutral-500: oklch(0.635 0.011 55); /* #908984 */
+  --color-neutral-600: oklch(0.510 0.012 55); /* #6C6460 */
+  --color-neutral-700: oklch(0.400 0.012 55); /* #4D4642 */
+  --color-neutral-800: oklch(0.295 0.011 55); /* #312B27 */
+  --color-neutral-900: oklch(0.205 0.009 55); /* #1B1613 */
+
+  /* ── accent ramp ── */
+  --color-accent-100: oklch(0.965 0.030 32); /* #FFEDE7 */
+  --color-accent-200: oklch(0.925 0.065 32); /* #FFD7CB */
+  --color-accent-300: oklch(0.855 0.115 32); /* #FFB3A0 */
+  --color-accent-400: oklch(0.745 0.180 32); /* #FF7A60 */
+  --color-accent-500: oklch(0.635 0.215 32); /* #F14226 */
+  --color-accent-600: oklch(0.545 0.200 32); /* #CA290B */
+  --color-accent-700: oklch(0.450 0.165 32); /* #9C1D07 */
+  --color-accent-800: oklch(0.350 0.125 32); /* #6D1406 */
+  --color-accent-900: oklch(0.255 0.085 32); /* #430C05 */
+
+  /* ── signal ramp ── */
+  --color-accent-2-100: oklch(0.985 0.030 68); /* #FFF7E5 */
+  --color-accent-2-200: oklch(0.955 0.070 68); /* #FFE8BE */
+  --color-accent-2-300: oklch(0.920 0.125 68); /* #FFD586 */
+  --color-accent-2-400: oklch(0.885 0.190 68); /* #FFBD1A */
+  --color-accent-2-500: oklch(0.790 0.175 68); /* #FFA100 */
+  --color-accent-2-600: oklch(0.665 0.150 68); /* #CF7F00 */
+  --color-accent-2-700: oklch(0.535 0.120 68); /* #9A5D00 */
+  --color-accent-2-800: oklch(0.400 0.090 68); /* #673D00 */
+  --color-accent-2-900: oklch(0.285 0.060 68); /* #3D2302 */
+
+  /* ── glass: the depth vocabulary, used instead of flat fills.
+        Exposed through --color-* so they are real utilities: bg-glass,
+        border-stroke, bg-grid-line — not arbitrary-value escapes. ── */
+  --color-glass:       color-mix(in srgb, #ffffff 5%,  transparent);
+  --color-glass-2:     color-mix(in srgb, #ffffff 8%,  transparent);
+  --color-stroke:      color-mix(in srgb, #ffffff 12%, transparent);
+  --color-stroke-soft: color-mix(in srgb, #ffffff 9%,  transparent);
+  --color-grid-line:   color-mix(in srgb, #ffffff 15%, transparent);
+
+  --shadow-highlight: inset 0 1px 0 0 color-mix(in srgb, #ffffff 11%, transparent);
+
+  /* ── radii: containers 26px, pills 999px. No sharp corners. ── */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 26px;
+
+  /* ── spacing (1.10x density) ── */
+  --spacing-1: 4.4px;  --spacing-2: 8.8px;  --spacing-3: 13.2px;
+  --spacing-4: 17.6px; --spacing-5: 22px;   --spacing-6: 26.4px;
+
+  --font-heading: "Unbounded", system-ui, sans-serif;
+  --font-body:    "Sora", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ══════════════════════════════════════════════════════════════════════
+     Aliases for the chat workspace.
+
+     The workspace names surfaces and text semantically (ink / line / raised /
+     canvas). Those names are kept and pointed at the warm ramp above, so there
+     is ONE palette on the site rather than two — the workspace inherits the
+     warm ground without any of its files being edited.
+     ═══════════════════════════════════════════════════════════════════════ */
+  --color-canvas:      var(--color-bg);
+  --color-raised:      oklch(0.205 0.009 55);
+  --color-overlay:     oklch(0.295 0.011 55);
+  --color-inset:       oklch(0.145 0.006 55);
+  --color-ink:         var(--color-text);
+  --color-ink-muted:   oklch(0.875 0.007 55);
+  --color-ink-subtle:  oklch(0.635 0.011 55);
+  --color-line:        var(--color-stroke-soft);
+  --color-line-strong: var(--color-stroke);
+  --color-accent-hover: oklch(0.545 0.200 32);
+  --color-accent-ink:  oklch(0.855 0.115 32);
+  --color-accent-soft: color-mix(in srgb, oklch(0.635 0.215 32) 14%, transparent);
+  --color-accent-line: color-mix(in srgb, oklch(0.635 0.215 32) 34%, transparent);
+  --color-signal:      var(--color-accent-2-400);
+  --color-signal-soft: color-mix(in srgb, oklch(0.885 0.190 68) 12%, transparent);
+  --color-signal-line: color-mix(in srgb, oklch(0.885 0.190 68) 32%, transparent);
+
+  /* Semantic states, workspace only. The landing uses none of these — its
+     checkmarks and highlights are amber, not green. */
+  --color-success:      oklch(0.800 0.150 162);
+  --color-success-soft: color-mix(in srgb, oklch(0.800 0.150 162) 12%, transparent);
+  --color-warning:      var(--color-accent-2-400);
+  --color-warning-soft: color-mix(in srgb, oklch(0.885 0.190 68) 12%, transparent);
+  --color-danger:       oklch(0.705 0.170 25);
+  --color-danger-soft:  color-mix(in srgb, oklch(0.705 0.170 25) 12%, transparent);
+
+  /* Workspace type scale. The landing sets its sizes explicitly per the
+     reference; these keep the chat UI on a scale. */
+  --text-h1:    1.25rem;   --text-h1--line-height: 1.3;
+  --text-h2:    1rem;      --text-h2--line-height: 1.4;
+  --text-body:  0.875rem;  --text-body--line-height: 1.65;
+  --text-sm:    0.8125rem; --text-sm--line-height: 1.5;
+  --text-xs:    0.75rem;   --text-xs--line-height: 1.45;
+  --text-label: 0.6875rem; --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.07em;
+}
+
+:root {
+  /* The gradient is an image, not a colour, so it lives outside @theme and is
+     applied through .bg-grad below. */
+  --grad: linear-gradient(135deg, oklch(0.64 0.215 32), oklch(0.80 0.160 62));
+  /*                              #F34427              #FFA33E              */
+
+  /* The grid cell owns BOTH background-size and the scroll keyframe. They must
+     never be separate literals or the loop desyncs by a fraction each cycle
+     and the pattern visibly snaps. */
+  --grid-cell: 64px;
+
+  /* Router ring cycle. Overridable per instance. */
+  --pulse: 7s;
+}
+
+/* The router ring's rotor angle, one per signal dot (i * 360 / RING_NODES.length,
+   set inline in RouterRing.jsx). Registered so that if the custom property ever
+   goes missing the transform in @keyframes sg degrades to rotate(0deg) — all
+   seven dots visibly fire straight up — instead of becoming invalid at
+   computed-value time, which would compute `transform` to `none` and silently
+   pin every dot to the hub. Registering an <angle> is safe; NEVER do the same
+   to --ring-u, which must stay an unresolved token stream so its cqi resolves
+   on the ring's descendants rather than on the ring itself. */
+@property --rr-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    /* A genuine safety net now, and nothing is standing on it: measured with
+       every reveal forced open, scrollWidth == clientWidth at 430/414/390/375/
+       360/320 and no unclipped element crosses the viewport edge. It used to
+       be load-bearing twice over and the comment here credited the wrong
+       culprit both times — not the router ring (#routing has its own
+       overflow-hidden, so the ring never reached this clip even as a fixed
+       360px box, and it is fluid now), but the NAV, whose rigid button cluster
+       ran x = 199..465 against a 390px client width with nothing between it
+       and <body> to clip it. Nav.jsx now sheds Sign in below 880px, the
+       wordmark below 420px and Start free below 320px, leaving a bar that
+       fits on its own at any width a browser can be opened to.
+
+       Keep the rule anyway — one long unbreakable string or a wide embed
+       should clip rather than give the whole page a horizontal scrollbar. And
+       keep it HERE: overflow-x on any other element forces overflow-y to auto,
+       making it a scroll container, which stops the sticky nav (Nav.jsx,
+       sticky top-0) from sticking to the viewport. */
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+    margin: 0;
+  }
+
+  /* Never the browser default. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 34%, transparent);
+    color: var(--color-text);
+  }
+
+  details > summary::-webkit-details-marker { display: none; }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, #ffffff 12%, transparent) transparent;
+  }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, #ffffff 10%, transparent);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, #ffffff 18%, transparent); }
+}
+
+@layer utilities {
+  .bg-grad { background-image: var(--grad); }
+  .edge-highlight { box-shadow: var(--shadow-highlight); }
+
+  /* ── scroll reveals ───────────────────────────────────────────────────
+     Elements start invisible. See useReveals() for the safety net that
+     guarantees they are shown even if the observer never fires. */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .8s var(--ease-out-quint), transform .8s var(--ease-out-quint);
+  }
+  [data-reveal="in"] { opacity: 1; transform: none; }
+
+  /* ── grid floor ───────────────────────────────────────────────────────
+     Travels exactly one cell per cycle. background-size and the keyframe
+     both read --grid-cell; two separate literals drift apart and the
+     pattern snaps at the loop point. */
+  @keyframes gridScroll { 0% { transform: translateY(0); } 100% { transform: translateY(var(--grid-cell)); } }
+  .grid-floor {
+    position: absolute;
+    inset: -60px 0;
+    background-image:
+      linear-gradient(var(--color-grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px);
+    background-size: var(--grid-cell) var(--grid-cell);
+    animation: gridScroll 9s linear infinite;
+  }
+
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .animate-marquee { animation: marquee 26s linear infinite; }
+
+  @keyframes sheen { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+  .text-sheen {
+    background-image: linear-gradient(100deg,
+      var(--color-accent-400) 0%, var(--color-accent-2-400) 25%,
+      var(--color-accent-400) 50%, var(--color-accent-2-400) 75%,
+      var(--color-accent-400) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sheen 7s linear infinite;
+  }
+
+  @keyframes orb { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(0, -26px) scale(1.06); } }
+  .animate-orb { animation: orb 14s ease-in-out infinite; }
+
+  @keyframes floatCard { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  .animate-float-card { animation: floatCard 7s ease-in-out infinite; }
+
+  @keyframes caret { 0%, 45% { opacity: 1; } 55%, 100% { opacity: .12; } }
+  .animate-caret { animation: caret 1s steps(1) infinite; }
+
+  @keyframes scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(2400%); } }
+  .animate-scan { animation: scan 8s linear infinite; }
+
+  @keyframes spin-slow { to { transform: rotate(1turn); } }
+  .animate-spin-slow { animation: spin-slow 6s linear infinite; }
+
+  @keyframes lgCore { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
+  .animate-hub { animation: lgCore 3.4s ease-in-out infinite; }
+
+  /* ── router ring ──────────────────────────────────────────────────────
+     nd lights a node chip as its signal lands; sp lights the spoke.
+
+     sg carries a dot from the hub out to ONE node — and it is the SAME
+     keyframe for all seven. The direction is not in the keyframe: each dot
+     hangs off a rotor arm (.rr-arm) whose top-left corner sits exactly on the
+     hub centre and which is rotated about that corner by --rr-a = i·360/7deg.
+     Inside that rotated frame every travel is the same radial move, so
+     sg0..sg6 collapse to one rule and the only per-node datum is an angle.
+
+     THE DISTANCE IS translateY(-100%), and that is the whole trick. Per
+     css-transforms-1 §3 a percentage inside translateY() resolves against the
+     REFERENCE BOX — for an HTML element its own BORDER BOX, never its
+     containing block. translateY(-38%) written on the 10px dot would move it
+     3.8px. So the percentage is moved onto a box that IS one radius tall:
+     .rr-arm is height:38%, a percentage height on an ABSOLUTELY POSITIONED
+     box, which CSS 2.1 §10.5 resolves against the containing block's used
+     height unconditionally (the "computes to auto when the containing block
+     height is not explicit" fallback exempts abspos). That containing block is
+     .router-ring's padding box — the same box the chips' left/top percentages
+     resolve against, so dot and chip read one number and cannot drift apart.
+
+     -100% of the arm is therefore -38% of the ring: 136.8px at the 360px
+     design size, proportional at every other size, re-resolved by layout on
+     every resize with no JS. The animation stays transform+opacity only, so
+     compositing is exactly what it is today — today's keyframes already carry
+     a box-size-dependent translate(-50%,-50%), and this file already ships
+     .animate-marquee (translateX(-50%)) and .animate-scan (translateY(2400%)).
+
+     --ring-u is ONE DESIGN PIXEL, and it is what satisfies the handoff's
+     geometry rule: every remaining fixed length in the mark — dot, dot glow,
+     hub, hub glow, hub icon/label, chip padding/type/gap/icon — is
+     calc(N * var(--ring-u)) with N the design px, so radius, hub and chips
+     rescale TOGETHER and the nodes cannot collide at any width.
+     THREE RULES, all load-bearing:
+       1. NEVER CONSUME --ring-u ON .router-ring ITSELF. An element is not its
+          own query container (css-contain-3 §2), so cqi there silently falls
+          back to 1% of the small viewport. Declaring it here is safe: an
+          UNREGISTERED custom property inherits as an unresolved token stream
+          (css-variables-1 §2.1), so cqi is resolved on whichever DESCENDANT
+          substitutes it — where the nearest container is this ring.
+       2. NEVER @property --ring-u. Registration absolutizes the value at the
+          declaring element, i.e. the self-query case above, and the mark
+          freezes at a plausible-looking wrong size. (Tailwind emits ~30
+          @property blocks into this same sheet, so this looks like house
+          style. --rr-a is registered because an <angle> has no such hazard.)
+       3. KEEP .router-ring FREE OF PADDING AND BORDERS. left/top percentages
+          resolve against this element's PADDING box; cqi against its CONTENT
+          box. Padding makes those two references diverge, so chip positions
+          and every --ring-u length would scale by different factors and the
+          dots would stop landing on the chips (10px of padding is about 6px
+          of de-sync). A border is the benign case — both references exclude
+          it — but it still shrinks --ring-u. Keep the element geometry-free.
+     Use cqi (1% of the container's INLINE size), or cqw only while the writing
+     mode stays horizontal. NEVER cqh/cqb/cqmin/cqmax: an inline-size container
+     has no block axis, so those fall back to the small viewport.
+
+     Deliberately NOT scaled, and they are not oversights: the chips' 1px
+     border and the hub's inset 1px --shadow-highlight are hairlines, not
+     geometry, and backdrop-blur-[10px] is a material constant shared with the
+     nav (20px) and the flow cards (14px). Their cost is exact and bounded —
+     the Search chip's clearance inside the ring box is
+     k*(46.62 - (W-2)/2) - 1 px, where k = ring/360 and W is that chip's
+     rendered width at 360px — so clearance decays toward that -1 rather than
+     staying scale-invariant. Never fix that by clamping ONE dimension (a
+     min font-size, say): clamping one while the rest scales destroys the
+     similarity and is precisely what makes the chips collide and escape the
+     box. Give the ring more room instead — see the note in Routing.jsx. */
+  .router-ring {
+    container-type: inline-size;
+    --ring-u: calc(100cqi / 360);
+  }
+
+  /* One radius arm per dot; zero-width on purpose, so its rotated border box
+     is a line from the hub to a node centre (0.38S from centre) and never
+     reaches the ring's own edge — the arms contribute nothing to overflow.
+     Do NOT add: overflow:hidden (the dot legitimately sits at local y=-100%,
+     outside this box, and would be clipped away); box-sizing:content-box (the
+     travel IS the border-box height); or bottom/inset-* (specifying both top
+     and bottom makes the block size come from the offsets and silently
+     changes the radius). Padding and a border are harmless under Tailwind's
+     global box-sizing:border-box, but there is no reason to add them.
+     transform-origin:0 0 is REQUIRED and its absence is silent: the default
+     50% 50% would pivot at the arm's own centre and put every dot on a circle
+     displaced down-right of the hub, which looks almost right. */
+  .rr-arm {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 38%;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  @keyframes nd {
+    0%, 12%   { background: var(--color-glass); border-color: var(--color-stroke-soft); color: var(--color-neutral-400); }
+    17%, 27%  { background: var(--color-accent-800); border-color: var(--color-accent-500); color: var(--color-accent-100); }
+    36%, 100% { background: var(--color-glass); border-color: var(--color-stroke-soft); color: var(--color-neutral-400); }
+  }
+  @keyframes sp {
+    0%, 12%   { stroke-opacity: .14; }
+    17%, 27%  { stroke-opacity: 1; }
+    36%, 100% { stroke-opacity: .14; }
+  }
+
+  /* Every frame is [rotate, translateY, scale], so the pairs interpolate
+     COMPONENT-WISE. Today's 3% to 13% pair is [translate, scale] against
+     [translate, translate], which mismatches at index 1 and falls back to
+     matrix decompose/recompose; both endpoints are pure translations there, so
+     the resulting straight radial path and its easing are identical — this
+     version just reaches it through one fewer engine code path. Keep the three
+     functions and their order: rotate first (it establishes the frame the
+     travel happens in), scale last (the dot's centre sits on the pivot, so the
+     scale is about the dot's own centre — exactly what translate(-50%,-50%)
+     scale(.5) does today).
+     Equivalent alternative if var() in a keyframe is ever a problem: drop
+     rotate() here and set the individual `rotate` property on the arm from
+     JSX. Per css-transforms-2 the composite is translate-rotate-scale-transform,
+     so a static `rotate` plus this animated `transform` composes in exactly
+     this order. Do NOT use the individual `translate` property for the travel
+     — it is applied BEFORE rotate and every dot would fly straight up. */
+  @keyframes sg {
+    0%        { transform: rotate(var(--rr-a)) translateY(0)     scale(.5); opacity: 0 }
+    3%        { transform: rotate(var(--rr-a)) translateY(0)     scale(1);  opacity: 1 }
+    13%       { transform: rotate(var(--rr-a)) translateY(-100%) scale(1);  opacity: 1 }
+    18%, 100% { transform: rotate(var(--rr-a)) translateY(-100%) scale(1);  opacity: 0 }
+  }
+
+  @keyframes shimmer { 100% { transform: translateX(100%); } }
+  .skeleton { position: relative; overflow: hidden; }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, #ffffff 6%, transparent), transparent);
+    animation: shimmer 1.6s infinite;
+  }
+}
+
+/* Every animation on the page is decorative or illustrative; none of it is
+   required to read the content. Honour the OS setting outright. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

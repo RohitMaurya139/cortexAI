@@ -1,0 +1,17 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test --test-force-exit",
+    "test:watch": "node --test --watch",
+    "test:coverage": "node --test --test-force-exit --experimental-test-coverage"
+  },
+  "dependencies": {
+    "ioredis": "^5.11.1"
+  }
+}

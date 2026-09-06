@@ -1,0 +1,160 @@
+name: deploy (free tier - ec2 + s3 + cloudfront)
+
+# The Free Tier deployment path. See DEPLOY.md.
+#
+# Backend : ssh to one EC2 box, git pull, docker compose up -d --build
+# Frontend: vite build -> s3 sync -> cloudfront invalidation
+#
+# Deliberately NOT ECR + ECS. Fargate compute is not in the Free Tier
+# (~$45/month for these five services, plus a load balancer). Building on the
+# box costs nothing. deploy.yml holds the ECS pipeline for when you outgrow it.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  # One deploy at a time. Two concurrent `docker compose build` runs would
+  # fight over 1 GB of RAM on the t3.micro and both would be OOM-killed.
+  group: deploy-ec2
+  cancel-in-progress: false
+
+jobs:
+
+  test-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Each service is its own package, so each needs its own install before
+      # the suite can resolve its imports. No secrets are required: the tests
+      # use an in-process fake redis and stub http servers.
+      - name: Install dependencies
+        working-directory: backend
+        run: |
+          npm ci
+          for svc in gateway services/auth services/chat services/agent services/billing; do
+            (cd "$svc" && npm ci)
+          done
+
+      - name: Run tests
+        working-directory: backend
+        run: npm test
+
+  deploy-backend:
+    needs: test-backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add EC2 host key and private key
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy.pem
+          chmod 600 ~/.ssh/deploy.pem
+          # Pins the host key so a hijacked DNS/IP cannot silently receive the
+          # deploy. StrictHostKeyChecking=no would accept any host.
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      # The box pulls from GitHub itself using its read-only deploy key, so no
+      # source is copied from here. Images are built on the box.
+      #
+      # Services are rebuilt one at a time: `up -d --build` builds them in
+      # parallel, and five concurrent npm installs do not fit in 1 GB + swap.
+      - name: Pull, rebuild and restart
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy.pem ubuntu@"$EC2_HOST" bash -se <<'REMOTE'
+          set -euo pipefail
+          cd ~/cortexai
+          git fetch --prune origin
+          git reset --hard origin/main
+          cd deploy
+          for s in auth chat billing gateway agent; do
+            echo "::group::build $s"
+            docker compose -f docker-compose.prod.yml build "$s"
+            echo "::endgroup::"
+          done
+          docker compose -f docker-compose.prod.yml up -d --remove-orphans
+          docker image prune -f
+          docker compose -f docker-compose.prod.yml ps
+          REMOTE
+
+      - name: Health check
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          for i in $(seq 1 12); do
+            if ssh -i ~/.ssh/deploy.pem ubuntu@"$EC2_HOST" \
+                 'curl -fsS --max-time 5 http://localhost/ >/dev/null'; then
+              echo "gateway healthy"; exit 0
+            fi
+            echo "attempt $i: not ready yet"; sleep 10
+          done
+          echo "gateway did not come up within 2 minutes"
+          ssh -i ~/.ssh/deploy.pem ubuntu@"$EC2_HOST" \
+            'cd ~/cortexai/deploy && docker compose -f docker-compose.prod.yml logs --tail=60'
+          exit 1
+
+  deploy-frontend:
+    needs: deploy-backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # VITE_SERVER_URL is intentionally absent. streamMessage.js falls back to
+      # "" and axios treats an undefined baseURL as relative, so every call goes
+      # to /api/... on the CloudFront origin the SPA was served from - same
+      # origin, so the session cookie is sent and no CORS preflight happens.
+      - name: Build
+        working-directory: frontend
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # Hashed assets are immutable and cached hard; index.html must never be,
+      # or browsers keep loading a build whose JS bundle no longer exists.
+      - name: Upload hashed assets
+        run: |
+          aws s3 sync frontend/dist "s3://${{ secrets.S3_BUCKET }}" \
+            --delete \
+            --exclude "index.html" \
+            --cache-control "public,max-age=31536000,immutable"
+
+      - name: Upload index.html
+        run: |
+          aws s3 cp frontend/dist/index.html "s3://${{ secrets.S3_BUCKET }}/index.html" \
+            --cache-control "no-cache,must-revalidate"
+
+      # First 1,000 invalidation paths per month are free; "/*" counts as one.
+      - name: Invalidate CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/*"
