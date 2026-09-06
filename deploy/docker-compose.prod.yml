@@ -42,6 +42,12 @@ services:
     image: cortexai-gateway:latest
     environment:
       PORT: 8000
+      # gateway/middleware/auth.middleware.js reads every session out of redis
+      # through shared/redis/redis.js. Without this the client falls back to
+      # 127.0.0.1:6379 inside the container, nothing answers, and every
+      # authenticated request dies as a 500 while login itself still works -
+      # a confusing split that costs an hour to find.
+      REDIS_URL: redis://redis:6379
       AUTH_SERVICE: http://auth:8001
       CHAT_SERVICE: http://chat:8002
       AGENT_SERVICE: http://agent:8003
@@ -49,6 +55,7 @@ services:
     ports:
       - "80:8000"
     depends_on:
+      - redis
       - auth
       - chat
       - agent
