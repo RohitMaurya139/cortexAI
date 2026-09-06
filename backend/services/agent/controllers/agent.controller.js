@@ -27,8 +27,17 @@ export const agent = async (req, res, next) => {
     res.writeHead(200, SSE_HEADERS)
     res.flushHeaders?.()
 
+    // Listen on the RESPONSE, not the request. Since Node 16 an IncomingMessage
+    // emits "close" as soon as the request body has been fully read - not only
+    // when the client disconnects. multer.single("file") consumes the whole
+    // multipart body before this handler runs, so req "close" fires immediately
+    // and every send() below turns into a no-op: the client gets 200 with an
+    // empty body, no error is thrown, and the turn is still persisted. The
+    // symptom is a chat that saves the answer but shows "Something went wrong".
+    // res "close" fires when the response finishes or the socket really dies,
+    // which is the question this flag is actually asking.
     let clientGone = false
-    req.on("close", () => { clientGone = true })
+    res.on("close", () => { clientGone = true })
 
     const send = (event) => {
         if (clientGone || res.writableEnded) return
