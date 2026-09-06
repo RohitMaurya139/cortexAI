@@ -6,7 +6,14 @@ import { createStreamTranslator, formatSse } from "../utils/streamTranslator.js"
 const SSE_HEADERS = {
     "Content-Type": "text/event-stream",
     "Cache-Control": "no-cache, no-transform",
-    Connection: "keep-alive",
+    // No "Connection" header here on purpose. Node owns that header on an
+    // HTTP/1.1 response (keep-alive is already the default), and setting it by
+    // hand makes Node skip writing its own while still computing shouldKeepAlive
+    // internally. The wire then disagrees with the server's own state: the
+    // gateway's http client returns the socket to its pool, the next proxied
+    // request goes out on it, and the agent's HTTP parser rejects that one
+    // before Express ever sees it. The symptom is every SECOND /api/agent/chat
+    // returning a bodyless 400 with nothing in the agent log.
     // Tells nginx-style proxies and load balancers not to sit on the response.
     // The gateway forwards chunks as they arrive as long as no response
     // modifier is configured on its proxy - see gateway/utils/proxyWithHeader.js.
